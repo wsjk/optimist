@@ -1,0 +1,39 @@
+name: bt-debug
+
+on:
+  push:
+    branches: [ci/bt-debug]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup (toolchain, SDK files, Python packages)
+        run: python tools/optimist.py setup --yes --no-emu
+      - name: Package bt-debug
+        run: python tools/optimist.py package --profile bt-debug --out dist --summary dist/bt-debug.json
+      - name: Keep the ELF and its listing
+        run: |
+          find build -maxdepth 3 \( -name '*.elf' -o -name '*.dis' -o -name '*.map' \) -exec cp {} dist/ \; || true
+          ls -l dist
+          sha256sum dist/*.fwsc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optimist-bt-debug
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
