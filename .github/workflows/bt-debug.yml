@@ -28,7 +28,7 @@ jobs:
         run: python tools/optimist.py package --profile bt-debug --out dist --summary dist/bt-debug.json
       - name: Keep the ELF and its listing
         run: |
-          find build -maxdepth 3 \( -name '*.elf' -o -name '*.dis' -o -name '*.map' \) -exec cp {} dist/ \; || true
+          find . -path ./dist -prune -o \( -name '*.elf' -o -name '*.map' \) -newer tools/optimist.py -print -exec cp {} dist/ \; || true
           ls -l dist
           sha256sum dist/*.fwsc
       - uses: actions/upload-artifact@v4
